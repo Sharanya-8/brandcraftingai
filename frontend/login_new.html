@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BrandCraft - Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-purple': '#6B46C1',
+            'brand-purple-dark': '#553C9A',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+  <script src="auth.js"></script>
+
+</head>
+
+<body class="bg-gray-50 min-h-screen flex items-center justify-center font-sans">
+
+<div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl border border-gray-200">
+
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-brand-purple">BrandCraft</h1>
+    <p class="text-gray-600 mt-2">Login to your account</p>
+  </div>
+
+  <input id="loginEmail"
+    type="email"
+    placeholder="Enter your email"
+    class="w-full mb-4 px-5 py-4 bg-gray-50 border border-gray-300 rounded-full focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple">
+
+  <input id="loginPassword"
+    type="password"
+    placeholder="Enter password"
+    class="w-full mb-6 px-5 py-4 bg-gray-50 border border-gray-300 rounded-full focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple">
+
+  <button onclick="handleLogin()"
+    class="w-full bg-brand-purple text-white py-4 rounded-full hover:bg-brand-purple-dark transition font-semibold">
+    Login
+  </button>
+
+  <p class="text-center text-sm text-gray-600 mt-6">
+    Don’t have an account?
+    <a href="signup.html" class="text-brand-purple font-semibold hover:underline">
+      Sign Up
+    </a>
+  </p>
+
+</div>
+
+<script>
+async function handleLogin() {
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    alert("Please enter email and password.");
+    return;
+  }
+
+  try {
+    await login(email, password);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+</script>
+
+</body>
+</html>

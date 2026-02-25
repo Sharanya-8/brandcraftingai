@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BrandCraft Authentication</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'brand-purple': '#6B46C1',
+          'brand-purple-dark': '#553C9A',
+        }
+      }
+    }
+  }
+</script>
+
+<link rel="stylesheet" href="styles.css">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+</head>
+
+<body class="bg-gray-50 min-h-screen flex items-center justify-center font-sans">
+
+<div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl border border-gray-200">
+
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-brand-purple">BrandCraft</h1>
+    <p id="formTitle" class="text-gray-600 mt-2">Login to your account</p>
+  </div>
+
+  <!-- Email -->
+  <input id="email" type="email" placeholder="Enter your email"
+    class="w-full mb-4 px-5 py-4 bg-gray-50 border border-gray-300 rounded-full focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple">
+
+  <!-- Password -->
+  <input id="password" type="password" placeholder="Enter password"
+    class="w-full mb-4 px-5 py-4 bg-gray-50 border border-gray-300 rounded-full focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple">
+
+  <!-- Confirm Password (Signup only) -->
+  <input id="confirmPassword" type="password" placeholder="Confirm password"
+    class="w-full mb-4 px-5 py-4 bg-gray-50 border border-gray-300 rounded-full focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple hidden">
+
+  <!-- Button -->
+  <button id="mainBtn"
+    class="w-full bg-brand-purple text-white py-4 rounded-full hover:bg-brand-purple-dark transition font-semibold">
+    Login
+  </button>
+
+  <!-- Toggle -->
+  <p class="text-center mt-6 text-sm text-gray-600">
+    <span id="toggleText">Don't have an account?</span>
+    <span onclick="toggleForm()" class="text-brand-purple cursor-pointer font-semibold">Sign up</span>
+  </p>
+
+</div>
+
+<script>
+
+// 🔥 Firebase Config (PUT YOUR REAL API KEY)
+const firebaseConfig = {
+  apiKey: "your_key",
+  authDomain: "brandcraft-8b64b.firebaseapp.com",
+  projectId: "brandcraft-8b64b",
+  storageBucket: "brandcraft-8b64b.appspot.com",
+  messagingSenderId: "111700933373",
+  appId: "1:111700933373:web:08ec9e4057258817f0dc94"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+let isSignup = false;
+
+function toggleForm() {
+  isSignup = !isSignup;
+
+  const confirmField = document.getElementById("confirmPassword");
+  const title = document.getElementById("formTitle");
+  const button = document.getElementById("mainBtn");
+  const toggleText = document.getElementById("toggleText");
+
+  if (isSignup) {
+    confirmField.classList.remove("hidden");
+    title.innerText = "Create your account";
+    button.innerText = "Sign Up";
+    toggleText.innerText = "Already have an account?";
+  } else {
+    confirmField.classList.add("hidden");
+    title.innerText = "Login to your account";
+    button.innerText = "Login";
+    toggleText.innerText = "Don't have an account?";
+  }
+}
+
+document.getElementById("mainBtn").addEventListener("click", async function () {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  try {
+    if (isSignup) {
+      if (password !== confirmPassword) {
+        alert("Passwords do not match");
+        return;
+      }
+
+      const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+      await userCredential.user.sendEmailVerification();
+      alert("Verification email sent. Please verify and login.");
+      toggleForm();
+
+    } else {
+      const userCredential = await auth.signInWithEmailAndPassword(email, password);
+
+      if (!userCredential.user.emailVerified) {
+        alert("Please verify your email first.");
+        return;
+      }
+
+      localStorage.setItem("brandcraft_user", userCredential.user.email);
+
+      await fetch("http://127.0.0.1:8000/api/save-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: userCredential.user.email })
+      });
+
+      window.location.href = "index.html";
+    }
+
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+</script>
+
+</body>
+</html>

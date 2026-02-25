@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BrandCraft - Sign Up</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+  <script src="auth.js"></script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-purple': '#6B46C1',
+            'brand-purple-dark': '#553C9A',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Firebase Compat Version -->
+  
+</head>
+
+<body class="bg-gray-50 min-h-screen flex items-center justify-center font-sans">
+
+<div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl border border-gray-200">
+
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-brand-purple">BrandCraft</h1>
+    <p class="text-gray-600 mt-2">Create your account</p>
+  </div>
+
+  <input id="signupEmail"
+    type="email"
+    placeholder="Enter your email"
+    class="w-full mb-4 px-5 py-4 bg-gray-50 border border-gray-300 rounded-full focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple">
+
+  <input id="signupPassword"
+    type="password"
+    placeholder="Create password"
+    class="w-full mb-4 px-5 py-4 bg-gray-50 border border-gray-300 rounded-full focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple">
+
+  <input id="confirmPassword"
+    type="password"
+    placeholder="Confirm password"
+    class="w-full mb-6 px-5 py-4 bg-gray-50 border border-gray-300 rounded-full focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple">
+
+  <button onclick="handleSignup()"
+    class="w-full bg-brand-purple text-white py-4 rounded-full hover:bg-brand-purple-dark transition font-semibold">
+    Sign Up
+  </button>
+
+  <p class="text-center text-sm text-gray-600 mt-6">
+    Already have an account?
+    <a href="login_new.html" class="text-brand-purple font-semibold hover:underline">
+      Login
+    </a>
+  </p>
+
+</div>
+
+<script>
+async function handleSignup() {
+  const email = document.getElementById("signupEmail").value;
+  const password = document.getElementById("signupPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (!email || !password || !confirmPassword) {
+    alert("Please fill all fields.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    alert("Passwords do not match.");
+    return;
+  }
+
+  try {
+    await signup(email, password);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+</script>
+
+</body>
+</html>
